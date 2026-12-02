@@ -3,11 +3,16 @@ from dataclasses import field
 import flet as ft
 
 import random
+import math
 
 @ft.control
 class CalcButton(ft.Button):
     expand: int = field(default_factory=lambda: 1)
-    padding: int = 0
+    height: int = field(default_factory=lambda: 45)
+    style: ft.ButtonStyle = field(
+        default_factory=lambda: ft.ButtonStyle(
+            padding=ft.Padding.all(0), 
+        ))
 
 
 @ft.control
@@ -43,6 +48,7 @@ class CalcApp(ft.Container):
                 ft.Row(controls=[self.result], alignment=ft.MainAxisAlignment.END),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="x³",on_click=self.button_clicked),
                         ExtraActionButton(content="x²",on_click=self.button_clicked),
                         ExtraActionButton(content="AC",on_click=self.button_clicked),
                         ExtraActionButton(content="+/-",on_click=self.button_clicked),
@@ -52,6 +58,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="³√",on_click=self.button_clicked),
                         ExtraActionButton(content="√",on_click=self.button_clicked),
                         DigitButton(content="7",on_click=self.button_clicked),
                         DigitButton(content="8",on_click=self.button_clicked),
@@ -61,6 +68,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="cos",on_click=self.button_clicked),
                         ExtraActionButton(content="x!",on_click=self.button_clicked),
                         DigitButton(content="4",on_click=self.button_clicked),
                         DigitButton(content="5",on_click=self.button_clicked),
@@ -70,6 +78,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="sin",on_click=self.button_clicked),
                         ExtraActionButton(content="1/x",on_click=self.button_clicked),
                         DigitButton(content="1",on_click=self.button_clicked),
                         DigitButton(content="2",on_click=self.button_clicked),
@@ -79,6 +88,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="sinh",on_click=self.button_clicked),
                         ExtraActionButton(content="Rand",on_click=self.button_clicked),
                         DigitButton(content="0", expand=2,on_click=self.button_clicked),
                         DigitButton(content=".",on_click=self.button_clicked),
@@ -124,6 +134,26 @@ class CalcApp(ft.Container):
             sel = float(self.result.value)
             self.result.value = str(self.format_number(sel ** 2))
             self.reset()
+        elif data in ("x³"):
+            sel = float(self.result.value)
+            self.result.value = str(self.format_number(sel ** 3))
+            self.reset()
+
+        elif data in ("³√"):
+            sel = float(self.result.value)
+            if sel <0:
+                self.result.value = "Error"
+            else:
+                self.result.value = str(self.format_number(sel ** (1 / 3)))
+        elif data in ("sin"):
+            sel = float(self.result.value)
+            self.result.value = str(self.format_number(math.sin(math.radians(sel))))
+        elif data in ("cos"):
+            sel = float(self.result.value)
+            self.result.value = str(self.format_number(math.cos(math.radians(sel))))
+        elif data in ("sinh"):
+            sel = float(self.result.value)
+            self.result.value = str(self.format_number(math.sinh(sel)))
         elif data in ("x!"):
             sel = float(self.result.value)
             if sel < 0 or sel % 1 !=0:
