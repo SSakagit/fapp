@@ -2,10 +2,12 @@ from dataclasses import field
 
 import flet as ft
 
+import random
 
 @ft.control
 class CalcButton(ft.Button):
     expand: int = field(default_factory=lambda: 1)
+    padding: int = 0
 
 
 @ft.control
@@ -31,7 +33,7 @@ class CalcApp(ft.Container):
     def __init__(self):
         super().__init__()  
         self.reset()
-        self.width = 350
+        self.width = 430
         self.bgcolor = ft.Colors.BLACK
         self.border_radius = ft.BorderRadius.all(20)
         self.padding = 20
@@ -41,6 +43,7 @@ class CalcApp(ft.Container):
                 ft.Row(controls=[self.result], alignment=ft.MainAxisAlignment.END),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="x²",on_click=self.button_clicked),
                         ExtraActionButton(content="AC",on_click=self.button_clicked),
                         ExtraActionButton(content="+/-",on_click=self.button_clicked),
                         ExtraActionButton(content="%",on_click=self.button_clicked),
@@ -49,6 +52,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="√",on_click=self.button_clicked),
                         DigitButton(content="7",on_click=self.button_clicked),
                         DigitButton(content="8",on_click=self.button_clicked),
                         DigitButton(content="9",on_click=self.button_clicked),
@@ -57,6 +61,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="x!",on_click=self.button_clicked),
                         DigitButton(content="4",on_click=self.button_clicked),
                         DigitButton(content="5",on_click=self.button_clicked),
                         DigitButton(content="6",on_click=self.button_clicked),
@@ -65,6 +70,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="1/x",on_click=self.button_clicked),
                         DigitButton(content="1",on_click=self.button_clicked),
                         DigitButton(content="2",on_click=self.button_clicked),
                         DigitButton(content="3",on_click=self.button_clicked),
@@ -73,6 +79,7 @@ class CalcApp(ft.Container):
                 ),
                 ft.Row(
                     controls=[
+                        ExtraActionButton(content="Rand",on_click=self.button_clicked),
                         DigitButton(content="0", expand=2,on_click=self.button_clicked),
                         DigitButton(content=".",on_click=self.button_clicked),
                         ActionButton(content="=",on_click=self.button_clicked),
@@ -113,6 +120,30 @@ class CalcApp(ft.Container):
         elif data in ("%"):
             self.result.value= float(self.result.value) / 100
             self.reset()
+        elif data in ("x²"):
+            sel = float(self.result.value)
+            self.result.value = str(self.format_number(sel ** 2))
+            self.reset()
+        elif data in ("x!"):
+            sel = float(self.result.value)
+            if sel < 0 or sel % 1 !=0:
+                self.result.value = "Error"
+            else:
+                fact = 1
+                for i in range(1, int(sel) + 1):
+                    fact *= i
+                    self.result.value = str(self.format_number(fact))
+        elif data in ("1/x"):
+            sel = float(self.result.value)
+            if sel == 0:
+                self.result.value = "Error"
+            else:
+                self.result.value = str(self.format_number(1 / sel))
+        elif data in ("Rand"):
+            self.result.value = str(self.format_number(random.random()))
+
+
+
         elif data in ("+/-"):
             if float(self.result.value) > 0:
                 self.result.value ="-" + str(self.result.value)
@@ -120,6 +151,12 @@ class CalcApp(ft.Container):
                 self.result.value = str(
                     self.format_number(abs(float(self.result.value)))
                 )
+        elif data in ("√"):
+            sel = float(self.result.value)
+            if sel < 0:
+                self.result.value = "Error"
+            else:
+                self.result.value = str(self.format_number(sel ** 0.5))
         self.update()
     def format_number(self, num):
         if num % 1 == 0:
